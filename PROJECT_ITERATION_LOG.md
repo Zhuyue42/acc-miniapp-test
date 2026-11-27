@@ -145,6 +145,9 @@ P0 表示下一轮优先处理，P1 表示基础问题处理后推进，P2 表�
 - 文档验收：本地链接与结构检查通过，所引用的项目文件均存在；必需栏目、唯一日期条目、代码围栏和 README／协作规则入口检查通过。`git diff --check` 通过；新增 Markdown 文件另行检查了尾换行和行尾空白。
 - 改动范围复核：工作区仅有本文件、`AGENTS.md` 和 `README.md` 的文档变更，未创建 Git 提交。
 - 未执行 pytest、Appium、ADB、接口请求或真实订购；无对应通过结论。
+- 用户提供的 `.git/COMMIT_EDITMSG` 显示提交期间访问 `origin` 的 GitHub HTTPS 地址失败（443 连接失败）。只读检查 `.git/config` 确认远程地址为 `https://github.com/Zhuyue42/acc-miniapp-test.git`，分支跟踪设置存在，未发现仓库级 HTTP(S) 代理配置；环境中也未发现代理变量。`curl -I https://github.com` 的独立连通性检查因无法解析 `github.com` 失败，支持当前运行环境 DNS／网络不可达的判断，不能据此认定为 Git 凭据或仓库 URL 错误。
+- `git status` 与 `git --version` 检查另受本机缺少 Xcode Command Line Tools 影响（`xcode-select` 报错）；这与 GitHub 网络失败是两个独立问题。未尝试写入远端或改动远程配置。
+- 用户补充网页端可正常访问 GitHub。此前 `curl` 的 DNS 失败仅证明当前受限命令执行环境无法解析 `github.com`，不能直接外推为用户 macOS 终端的 DNS 故障；`scutil --proxy` 未返回系统代理配置，但查询同时出现 `AuthorizationCreate()` 错误，系统代理状态仍需在用户实际终端核实。结论修正为：浏览器和命令行可能处于不同网络／代理环境，根因尚未确认。
 
 #### 未解决问题与下一步
 
@@ -152,6 +155,7 @@ P0 表示下一轮优先处理，P1 表示基础问题处理后推进，P2 表�
 2. 确定首个试点 App、运营商和套餐，以及阶段脚本从首页导航还是接续人工所在页面。
 3. 确定跨脚本运行时，同一套餐记录的读取、更新和历史保留方式。
 4. 准备 A1 的脱敏样例及人工预期状态；模型调用与真实执行尚未启动。
+5. 在用户实际 macOS 终端核对 Git 与浏览器的代理／DNS 网络路径，再决定是否配置 Git 代理或修复命令行网络；当前受限执行环境的 DNS 结果不足以判定主机根因。另需恢复 macOS Command Line Tools，才能正常使用本机 Git 命令检查仓库状态。
 
 ### 2026-11-26 项目评估与 LLM 方向讨论
 
