@@ -1,5 +1,7 @@
 # B 站运营商套餐候选记录
 
+项目优化阶段、模块计划与每日改动统一维护在 [项目优化与迭代记录](PROJECT_ITERATION_LOG.md)。
+
 `test_data/bilibili_offer_candidates.json` 是根据用户提供的移动、电信、联通营销页截图整理的候选清单。候选是否实际可订购尚未确认，`selected` 初始均为 `false`。
 
 步骤 A `test_cases/test_bilibili_free_traffic.py` 只采集入口和各运营商营销页面截图、可见文本及候选套餐 ID，不做套餐选择校验，也不为所有候选生成正式表格行。
