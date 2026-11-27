@@ -208,6 +208,14 @@ P0 表示下一轮优先处理，P1 表示基础问题处理后推进，P2 表�
 - 本轮属于学习方案整理，业务代码与阶段状态无变化。依据当前源码匹配练习，学习效果留待用户复盘。验收范围为文档差异与条目位置。
 - 补充四项复盘验收，用实际收集输出、JSON、模拟调用记录和页面锚点解释实现。优先完成前三项，真机练习随营销页验证进行。
 
+#### 同日追加 · Git 分支分叉与网络报错定位
+
+- 实际改动为 Git 历史与本地仓库状态，未修改业务代码、测试或运行配置。解决分支分叉：本地 `fd10271` 与远端 `7dd5872` 各自领先（本地仅改文档，远端删除 3 个 B 站脚本，双方文件不重叠、无冲突）。按用户选择以 merge 整合，生成合并提交 `fcfcaaa`；本地现领先 `origin/vjunyi_mac_dev` 2 个提交，工作区干净。
+- 网络报错 `LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443` 根因已确认（修正此前「根因尚未确认」）：全局 git 配置 `http.https://github.com.proxy` 与 `https.https://github.com.proxy` 均指向 `http://127.0.0.1:12000`，该端口由 iKuuuVPN 进程监听。实测直连 `github.com:443` 被阻断（curl 报 `Couldn't connect to server`），代理为唯一出口，但该节点当前连接不稳定（首次 curl 16.5s 后 `Transferred a partial file`，`api.github.com` 3s 断连），故 TLS 握手/传输被中断时即报上述错误，属瞬时故障而非凭据或 URL 问题。
+- 验收证据：同一 `git pull --tags origin vjunyi_mac_dev` 与 `git ls-remote origin HEAD` 重试后均成功（`Already up to date` / 返回远端 HEAD）。未读取或记录任何凭据。
+- 用户选择自行在 iKuuuVPN 中切换更稳节点，故未改动任何 git 或系统代理配置；SSH over 443 作为可选后续方案提出但未采纳、未实现。
+- 未解决与下一步：本地 2 个提交尚未推送，待网络稳定后执行 `git push origin vjunyi_mac_dev`。若节点切换后 HTTPS 仍频繁断连，再评估 SSH over 443 或固定更稳线路。
+
 ### 2026-11-26 项目评估与 LLM 方向讨论
 
 回溯条目：依据此前对话于 2026-11-27 整理。这里记录当时讨论的结论，不补记为已完成的代码改动或测试结果。
